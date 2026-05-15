@@ -1,10 +1,11 @@
 import type { IncomingMessage, ServerResponse } from "http";
 import { sendResponse } from "../uitility/sendResponse";
-import { readUser } from "../service/user.service";
+import { readUser, writeUser } from "../service/user.service";
 import { compileFunction } from "vm";
 import type { User } from "../types/user";
+import { parseBody } from "../uitility/utility";
 
-export const userController = (req : IncomingMessage, res : ServerResponse) =>{
+export const userController = async(req : IncomingMessage, res : ServerResponse) =>{
 
     try{
         const url = req.url;
@@ -31,6 +32,19 @@ export const userController = (req : IncomingMessage, res : ServerResponse) =>{
 
             sendResponse(res, 200, true, 'User Retrived Successfully', particularUser)
 
+         }else if(url === '/user' && method === 'POST'){
+
+            // getting the requested body so that i can put it in the user
+            const body = await parseBody(req);
+
+            //? getting all the user information and putting it togather
+            const users = readUser();
+            users.push(body);
+
+            //? saving the information to file or the database
+            writeUser(users)
+
+           return sendResponse(res,201,true,'User created successfully',body);
          }
 
 
