@@ -64,6 +64,19 @@ export const userController = async(req : IncomingMessage, res : ServerResponse)
             writeUser(users);
 
             sendResponse(res, 200, true, 'User Updated Successfully', users[index]);
+         }else if(method === 'DELETE' && id !== null){
+        
+            const users = readUser();
+            const index = users.findIndex((u : User)=> u.id === id);
+            const deletedInformation = users[index];
+            
+            if(index === -1){
+                return sendResponse(res, 404, false, 'User Not Found!');
+            }
+
+            users.splice(index, 1);
+            writeUser(users);
+           sendResponse(res, 200, true, "User deleted successfully", deletedInformation);
          }
 
 
