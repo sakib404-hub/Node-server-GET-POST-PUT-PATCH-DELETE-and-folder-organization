@@ -45,6 +45,25 @@ export const userController = async(req : IncomingMessage, res : ServerResponse)
             writeUser(users)
 
            return sendResponse(res,201,true,'User created successfully',body);
+         }else if((method === 'PUT' || method === 'PATCH') && id !== null){
+            //getting the updated body
+            const body = await parseBody(req);
+
+            //? getting all the user and the index of the updated user
+            const users = readUser();
+            const index = users.findIndex((u : User) => u.id === id);
+
+            if(index === -1){
+                return sendResponse(res, 404, false, 'User Not Found!');
+            }
+            
+            users[index]= {
+                id : users[index].id,
+                ...body
+            }
+            writeUser(users);
+
+            sendResponse(res, 200, true, 'User Updated Successfully', users[index]);
          }
 
 
